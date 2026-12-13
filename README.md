@@ -2,11 +2,18 @@
 
 Sistema web desenvolvido para centralizar e organizar o cadastro de empresas clientes de um escritório de contabilidade, substituindo planilhas dispersas por uma API REST em **Java com Spring Boot**, banco de dados **PostgreSQL (Supabase)** e interface web integrada.
 
+## Demonstração online
+
+[Acesse a demonstração do Cadastro de Empresas](https://cadastro-api-iyud.onrender.com/)
+
+A interface e a API estão hospedadas no Render. Após um período de inatividade, o primeiro acesso pode levar cerca de um minuto enquanto a aplicação inicia.
+
 ---
 
 ## O que foi construído
 
 ### Back-end (API REST)
+
 - **Cadastro de Empresa (`POST /api/empresas`):** Valida obrigatoriedade e formato do CNPJ, padroniza o documento (removendo pontuação `. / -` e convertendo para caixa alta), impede duplicidade (`409 Conflict`) e salva no banco (`201 Created`).
 - **Listagem Geral (`GET /api/empresas`):** Retorna todas as empresas cadastradas (`200 OK`).
 - **Consulta Individual (`GET /api/empresas/{id}`):** Busca uma empresa específica pelo ID, retornando `404 Not Found` caso não exista.
@@ -14,10 +21,12 @@ Sistema web desenvolvido para centralizar e organizar o cadastro de empresas cli
 - **Remoção (`DELETE /api/empresas/{id}`):** Exclui uma empresa pelo ID (`204 No Content`), retornando `404 Not Found` se o registro não existir.
 
 ### Front-end (Interface Web)
+
 - Interface responsiva em **HTML5, CSS3 e JavaScript puro (Vanilla JS)** servida diretamente pelo Spring Boot (`src/main/resources/static/`).
 - Formulário unificado de cadastro e edição, busca/filtro por razão social, CNPJ, e-mail ou regime tributário, e exclusão com confirmação.
 
 ### Documentação de Prompts
+
 - Todo o histórico cronológico das interações com agentes de IA (incluindo erros encontrados e correções aplicadas) está documentado no arquivo [`PROMPTS.md`](./PROMPTS.md).
 
 ---
@@ -25,10 +34,12 @@ Sistema web desenvolvido para centralizar e organizar o cadastro de empresas cli
 ## Como rodar o projeto
 
 ### Pré-requisitos
+
 - **Java 17** ou superior instalado.
 - Conta gratuita no **Supabase** (ou uma instância PostgreSQL 15+).
 
 ### 1. Configurar o banco de dados no Supabase
+
 Execute o script SQL abaixo no **SQL Editor** do Supabase para criar a tabela `empresa`:
 
 ```sql
@@ -44,6 +55,7 @@ CREATE TABLE public.empresa (
 ```
 
 ### 2. Configurar as variáveis de ambiente
+
 Na raiz do projeto (ao lado do `pom.xml`), crie um arquivo chamado `.env` (já ignorado pelo `.gitignore`) com as credenciais do **Session Pooler** do Supabase:
 
 ```env
@@ -53,18 +65,23 @@ DB_PASSWORD=SUA_SENHA_SUPABASE
 ```
 
 ### 3. Executar a aplicação
+
 No terminal, na raiz do projeto, execute o Maven Wrapper:
 
 - **Windows (PowerShell/CMD):**
+
   ```powershell
   .\mvnw.cmd spring-boot:run
   ```
+
 - **Linux / macOS:**
+
   ```bash
   ./mvnw spring-boot:run
   ```
 
 Após aparecer `Started CadastroApiApplication`, acesse:
+
 - **Interface Web:** `http://localhost:8080/`
 - **Endpoint base da API:** `http://localhost:8080/api/empresas`
 
