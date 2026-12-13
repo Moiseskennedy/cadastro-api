@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0a2441">
+    <title>Empresas · Grupo Contabilizaí</title>
+    <link rel="icon" href="./assets/favicon.ico">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./config.js" defer></script>
+    <script src="./app.js" defer></script>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar" aria-label="Painel de cadastro">
+            <div class="brand">
+                <img src="./assets/logo-grupo-contabilizai.png" alt="Grupo Contabilizaí" width="1210" height="189">
+            </div>
+            <nav aria-label="Navegação principal">
+                <a class="nav-item" href="./" aria-current="page"><span class="building-icon" aria-hidden="true"></span> Empresas</a>
+            </nav>
+            <p class="connection" id="connection" data-state="loading" role="status">Conectando à API…</p>
+        </aside>
+
+        <main class="workspace">
+            <header class="page-header">
+                <div>
+                    <p class="project-note">Demonstração técnica</p>
+                    <h1>Empresas cadastradas</h1>
+                </div>
+                <button class="button button-primary" id="new-company" type="button" disabled><span class="plus-icon" aria-hidden="true"></span> Nova empresa</button>
+            </header>
+
+            <p class="notice" id="notice" role="status" hidden></p>
+
+            <section class="directory" aria-label="Lista de empresas">
+                <div class="toolbar">
+                    <label class="search">
+                        <span class="sr-only">Buscar empresas</span>
+                        <span class="search-icon" aria-hidden="true"></span>
+                        <input id="search" type="search" placeholder="Buscar por empresa, CNPJ ou e-mail">
+                    </label>
+                    <label class="filter">
+                        <span class="sr-only">Filtrar por regime tributário</span>
+                        <select id="regime-filter">
+                            <option value="">Todos os regimes</option>
+                            <option value="MEI">MEI</option>
+                            <option value="SIMPLES_NACIONAL">Simples Nacional</option>
+                            <option value="LUCRO_PRESUMIDO">Lucro Presumido</option>
+                            <option value="LUCRO_REAL">Lucro Real</option>
+                        </select>
+                    </label>
+                    <button class="button button-secondary refresh" id="refresh" type="button">Atualizar lista</button>
+                </div>
+
+                <div class="table-area" id="table-area" hidden>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Empresa</th>
+                                <th scope="col">CNPJ</th>
+                                <th scope="col">Regime tributário</th>
+                                <th class="actions-heading" scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="company-rows"></tbody>
+                    </table>
+                </div>
+
+                <div class="directory-state" id="directory-state">
+                    <span class="state-mark building-icon" aria-hidden="true"></span>
+                    <h2 id="state-title">Carregando empresas</h2>
+                    <p id="state-description"></p>
+                </div>
+
+                <footer class="table-footer">
+                    <span id="record-count" role="status"></span>
+                </footer>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="details-dialog" aria-labelledby="details-title">
+        <div class="dialog-header">
+            <h2 id="details-title">Dados da empresa</h2>
+            <button class="close-button" data-close type="button" aria-label="Fechar detalhes">×</button>
+        </div>
+        <div class="dialog-body">
+            <p class="dialog-status" id="details-status" role="status"></p>
+            <dl class="details-grid" id="details-fields" hidden>
+                <div><dt>ID</dt><dd id="detail-id"></dd></div>
+                <div><dt>CNPJ</dt><dd id="detail-cnpj"></dd></div>
+                <div class="full-width"><dt>Razão social</dt><dd id="detail-name"></dd></div>
+                <div><dt>E-mail de contato</dt><dd id="detail-email"></dd></div>
+                <div><dt>Regime tributário</dt><dd id="detail-regime"></dd></div>
+            </dl>
+        </div>
+        <div class="dialog-footer split-footer" id="details-actions" hidden>
+            <button class="button button-danger-text" id="open-delete" type="button">Excluir empresa</button>
+            <button class="button button-primary" id="open-edit" type="button">Editar cadastro</button>
+        </div>
+    </dialog>
+
+    <dialog id="form-dialog" aria-labelledby="form-title">
+        <form id="company-form">
+            <div class="dialog-header">
+                <h2 id="form-title">Nova empresa</h2>
+                <button class="close-button" data-close type="button" aria-label="Fechar formulário">×</button>
+            </div>
+
+            <div class="dialog-body form-grid">
+                <label class="field full-width">Razão social
+                    <input id="company-name" name="razaoSocial" type="text" maxlength="100" required autofocus>
+                </label>
+                <label class="field">CNPJ
+                    <input id="company-cnpj" name="cnpj" type="text" maxlength="18" autocapitalize="characters" spellcheck="false" required>
+                </label>
+                <label class="field">Regime tributário
+                    <select id="company-regime" name="regimeTributario" required>
+                        <option value="">Selecione</option>
+                        <option value="MEI">MEI</option>
+                        <option value="SIMPLES_NACIONAL">Simples Nacional</option>
+                        <option value="LUCRO_PRESUMIDO">Lucro Presumido</option>
+                        <option value="LUCRO_REAL">Lucro Real</option>
+                    </select>
+                </label>
+                <label class="field full-width">E-mail de contato
+                    <input id="company-email" name="email" type="email" maxlength="100" required>
+                </label>
+                <p class="form-error full-width" id="form-error" role="alert" hidden></p>
+            </div>
+
+            <div class="dialog-footer">
+                <button class="button button-secondary" data-close type="button">Cancelar</button>
+                <button class="button button-primary" id="save-company" type="submit">Cadastrar empresa</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+        <div class="dialog-header">
+            <h2 id="delete-title">Excluir empresa</h2>
+            <button class="close-button" data-close type="button" aria-label="Fechar confirmação">×</button>
+        </div>
+        <div class="dialog-body">
+            <p class="delete-message" id="delete-message"></p>
+            <p class="form-error" id="delete-error" role="alert" hidden></p>
+        </div>
+        <div class="dialog-footer">
+            <button class="button button-secondary" data-close type="button" autofocus>Cancelar</button>
+            <button class="button button-danger" id="confirm-delete" type="button">Excluir empresa</button>
+        </div>
+    </dialog>
+</body>
+</html>
